@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <p class="eyebrow">Operating Systems Lab · Git Collaboration Project</p>
+      <h1>Student Management System</h1>
+      <p class="subtitle">A simple shared place to add and view student records.</p>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <section class="panel form-panel" aria-labelledby="add-heading">
+      <h2 id="add-heading">Add a student</h2>
+      <p class="muted">Enter the student details below.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="messages" aria-live="polite">
+            {% for category, message in messages %}
+              <p class="message {{ category }}">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('add_student') }}" method="post">
+        <label for="student_id">Student ID</label>
+        <input id="student_id" name="student_id" maxlength="30" required placeholder="e.g. STU-1001">
+
+        <label for="full_name">Full name</label>
+        <input id="full_name" name="full_name" maxlength="100" required placeholder="e.g. Alex Morgan">
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" maxlength="120" required placeholder="alex@example.edu">
+
+        <label for="course">Course / program</label>
+        <input id="course" name="course" maxlength="100" required placeholder="e.g. Computer Science">
+
+        <button type="submit">Add student</button>
+      </form>
+    </section>
+
+    <section class="panel list-panel" aria-labelledby="list-heading">
+      <div class="section-heading">
+        <div>
+          <h2 id="list-heading">Student records</h2>
+          <p class="muted">{{ students|length }} student{% if students|length != 1 %}s{% endif %} listed</p>
+        </div>
+      </div>
+
+      {% if students %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Student ID</th>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Course / program</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for student in students %}
+                <tr>
+                  <td><span class="student-id">{{ student.student_id }}</span></td>
+                  <td>{{ student.full_name }}</td>
+                  <td><a href="mailto:{{ student.email }}">{{ student.email }}</a></td>
+                  <td>{{ student.course }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No students yet</h3>
+          <p>Add the first student using the form.</p>
+        </div>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <p>Flask · SQLite · GitHub collaboration · AWS EC2 and S3</p>
+  </footer>
+</body>
+</html>
